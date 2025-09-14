@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K&H - Couple App</title>
+
+<!-- Firebase Compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<style>
+body { margin:0; font-family:'Arial', sans-serif; background:#fff0f5; color:#5a3e36; }
+.container { max-width:700px; margin:auto; padding:20px; }
+h1 { text-align:center; color:#d36c6c; }
+button { padding:10px 20px; margin:5px; border:none; border-radius:10px; cursor:pointer; background:#f7c5c5; color:#5a3e36; }
+input, textarea { width:100%; padding:10px; margin:5px 0; border-radius:10px; border:1px solid #d36c6c; }
+.section { background:#ffe6f0; padding:20px; margin:10px 0; border-radius:15px; box-shadow:0px 4px 8px rgba(0,0,0,0.1);}
+.hidden { display:none; }
+.theme-btn { margin:2px; padding:5px 10px; border-radius:8px; background:#f7c5c5; color:#5a3e36; cursor:pointer; }
+ul { list-style-type:none; padding-left:0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- Password Section -->
+<div id="loginSection">
+    <h1>Welcome to K&H 💖</h1>
+    <p>Enter your password:</p>
+    <input type="password" id="passwordInput" placeholder="Password">
+    <button onclick="checkPassword()">Enter</button>
+    <p id="loginError" style="color:red;"></p>
+</div>
+
+<!-- Main App Section -->
+<div id="appSection" class="hidden">
+    <h1>K&H 💕</h1>
+
+    <!-- Theme Selector -->
+    <div class="section">
+        <h2>Themes 🎨</h2>
+        <button class="theme-btn" onclick="changeTheme('pink')">Pink</button>
+        <button class="theme-btn" onclick="changeTheme('blue')">Blue</button>
+        <button class="theme-btn" onclick="changeTheme('lavender')">Lavender</button>
+    </div>
+
+    <!-- Mood Sharing -->
+    <div class="section">
+        <h2>Daily Mood 😊</h2>
+        <input type="text" id="moodInput" placeholder="How do you feel today?">
+        <button onclick="saveMood()">Send Mood</button>
+        <p id="moodDisplay"></p>
+    </div>
+
+    <!-- Couple Rules -->
+    <div class="section">
+        <h2>Couple Rules & Boundaries 📝</h2>
+        <textarea id="rulesInput" placeholder="Add a rule or boundary..."></textarea>
+        <button onclick="saveRule()">Save Rule</button>
+        <ul id="rulesList"></ul>
+    </div>
+
+    <!-- Daily Gratitude -->
+    <div class="section">
+        <h2>Daily Gratitude 🌸</h2>
+        <textarea id="gratitudeInput" placeholder="What do you love today?"></textarea>
+        <button onclick="saveGratitude()">Save</button>
+        <ul id="gratitudeList"></ul>
+    </div>
+
+    <!-- Love Letters -->
+    <div class="section">
+        <h2>Private Love Letters 💌</h2>
+        <textarea id="letterInput" placeholder="Write a letter..."></textarea>
+        <button onclick="saveLetter()">Save Letter</button>
+        <ul id="letterList"></ul>
+    </div>
+
+    <!-- Shared Goals -->
+    <div class="section">
+        <h2>Shared Goals 🌟</h2>
+        <input type="text" id="goalInput" placeholder="Add a shared goal">
+        <button onclick="saveGoal()">Save Goal</button>
+        <ul id="goalList"></ul>
+    </div>
+
+    <!-- Special Dates & Countdown -->
+    <div class="section">
+        <h2>Special Dates 🎉</h2>
+        <p>Hamza's Birthday: 29 Jan 2008</p>
+        <p>Khadija's Birthday: 6 Aug 2006</p>
+        <p>Anniversary: 26 Jun 2025</p>
+        <p id="countdown"></p>
+    </div>
+</div>
+
+</div>
+
+<script>
+  // ------------------ PASSWORD ------------------
+  function checkPassword() {
+      const password = document.getElementById('passwordInput').value;
+      if(password === "629") {
+          document.getElementById('loginSection').classList.add('hidden');
+          document.getElementById('appSection').classList.remove('hidden');
+      } else {
+          document.getElementById('loginError').innerText = "Incorrect password!";
+      }
+  }
+
+  // ------------------ THEMES ------------------
+  function changeTheme(color){
+      if(color === 'pink') document.body.style.background='#fff0f5';
+      if(color === 'blue') document.body.style.background='#e0f7ff';
+      if(color === 'lavender') document.body.style.background='#f3e8ff';
+  }
+
+  // ------------------ FIREBASE ------------------
+  const firebaseConfig = {
+    apiKey: "AIzaSyCkZ5fmMUyWwFOkcrOh8Uf_p7vIuftgSOk",
+    authDomain: "khkh-b3cb6.firebaseapp.com",
+    databaseURL: "https://khkh-b3cb6-default-rtdb.firebaseio.com/",
+    projectId: "khkh-b3cb6",
+    storageBucket: "khkh-b3cb6.appspot.com",
+    messagingSenderId: "308981133417",
+    appId: "1:308981133417:web:e96e24aea0363634e432f8",
+    measurementId: "G-HGN81E4VW3"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // ------------------ SAVE FUNCTIONS ------------------
+  window.saveMood = function(){
+      const mood = document.getElementById('moodInput').value;
+      db.ref('mood').set({text: mood});
+      document.getElementById('moodInput').value='';
+  }
+  window.saveRule = function(){
+      const rule = document.getElementById('rulesInput').value;
+      db.ref('rules').push({text: rule});
+      document.getElementById('rulesInput').value='';
+  }
+  window.saveGratitude = function(){
+      const text = document.getElementById('gratitudeInput').value;
+      db.ref('gratitude').push({text: text});
+      document.getElementById('gratitudeInput').value='';
+  }
+  window.saveLetter = function(){
+      const letter = document.getElementById('letterInput').value;
+      db.ref('letters').push({text: letter});
+      document.getElementById('letterInput').value='';
+  }
+  window.saveGoal = function(){
+      const goal = document.getElementById('goalInput').value;
+      db.ref('goals').push({text: goal});
+      document.getElementById('goalInput').value='';
+  }
+
+  // ------------------ DISPLAY FIREBASE DATA ------------------
+  db.ref('mood').on('value', snapshot=>{
+      const data = snapshot.val();
+      if(data) document.getElementById('moodDisplay').innerText=`Today's mood: ${data.text}`;
+  });
+  db.ref('rules').on('child_added', snapshot=>{
+      const li = document.createElement('li'); li.innerText=snapshot.val().text;
+      document.getElementById('rulesList').appendChild(li);
+  });
+  db.ref('gratitude').on('child_added', snapshot=>{
+      const li = document.createElement('li'); li.innerText=snapshot.val().text;
+      document.getElementById('gratitudeList').appendChild(li);
+  });
+  db.ref('letters').on('child_added', snapshot=>{
+      const li = document.createElement('li'); li.innerText=snapshot.val().text;
+      document.getElementById('letterList').appendChild(li);
+  });
+  db.ref('goals').on('child_added', snapshot=>{
+      const li = document.createElement('li'); li.innerText=snapshot.val().text;
+      document.getElementById('goalList').appendChild(li);
+  });
+
+  // ------------------ COUNTDOWN ------------------
+  function updateCountdown() {
+      const now = new Date();
+      let anniversary = new Date(now.getFullYear(), 5, 26);
+      if(now > anniversary) anniversary = new Date(now.getFullYear()+1,5,26);
+      const distance = anniversary - now;
+      const days = Math.ceil(distance / (1000*60*60*24));
+      document.getElementById('countdown').innerText = `Days until anniversary: ${days}`;
+  }
+  setInterval(updateCountdown,1000);
+  updateCountdown();
+</script>
+
+</body>
+</html>
+
